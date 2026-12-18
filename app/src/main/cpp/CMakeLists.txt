@@ -22,6 +22,10 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(sentencepiece)
 
+# protobuf-lite داخل SentencePiece از __android_log_write استفاده می‌کند.
+# این وابستگی باید به خود کتابخانه‌ی استاتیک اضافه شود تا ابزارهای spm_* هم لینک شوند.
+target_link_libraries(sentencepiece-static PUBLIC log)
+
 add_library(subtrans_spm SHARED spm_jni.cpp)
 
 target_include_directories(subtrans_spm PRIVATE
