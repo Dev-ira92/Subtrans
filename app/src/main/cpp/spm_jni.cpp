@@ -3,6 +3,7 @@
 // توکن‌های ویژه: <s>=0  <pad>=1  </s>=2  <unk>=3
 #include <jni.h>
 #include <android/log.h>
+#include <exception>
 #include <string>
 #include <vector>
 #include <sentencepiece_processor.h>
@@ -52,13 +53,14 @@ Java_com_example_subtrans_SpmNative_nativeEncode(JNIEnv* env, jobject, jlong han
 
     const char* text = env->GetStringUTFChars(jtext, nullptr);
     std::vector<int> spIds;
-    const auto status = sp->EncodeAsIds(text, &spIds);
-    env->ReleaseStringUTFChars(jtext, text);
-
-    if (!status.ok()) {
-        throwIllegalState(env, "encode ناموفق بود: " + status.ToString());
+    try {
+        spIds = sp->EncodeAsIds(std::string(text));
+    } catch (const std::exception& e) {
+        env->ReleaseStringUTFChars(jtext, text);
+        throwIllegalState(env, std::string("encode ناموفق بود: ") + e.what());
         return nullptr;
     }
+    env->ReleaseStringUTFChars(jtext, text);
 
     std::vector<jint> out;
     out.reserve(spIds.size());
@@ -98,9 +100,10 @@ Java_com_example_subtrans_SpmNative_nativeDecode(JNIEnv* env, jobject, jlong han
     }
 
     std::string out;
-    const auto status = sp->DecodeIds(spIds, &out);
-    if (!status.ok()) {
-        throwIllegalState(env, "decode ناموفق بود: " + status.ToString());
+    try {
+        out = sp->DecodeIds(spIds);
+    } catch (const std::exception& e) {
+        throwIllegalState(env, std::string("decode ناموفق بود: ") + e.what());
         return nullptr;
     }
     return env->NewStringUTF(out.c_str());
