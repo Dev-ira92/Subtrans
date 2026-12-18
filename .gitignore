@@ -1,0 +1,18 @@
+# language: gitignore, file: .gitignore
+.gradle/
+build/
+app/build/
+.cxx/
+.externalNativeBuild/
+local.properties
+*.iml
+.idea/
+captures/
+
+# مدل‌ها و خروجی‌های بزرگ در Release منتشر می‌شوند، نه در ریپو
+dist/
+*.onnx
+*.zip
+*.part
+
+.DS_Store
