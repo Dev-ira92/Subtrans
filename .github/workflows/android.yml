@@ -17,13 +17,18 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      # Gradle نصب می‌شود، پس به gradlew و فایل‌های wrapper نیازی نیست
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.10.2'
 
       - name: Build debug APK
-        run: gradle assembleDebug --no-daemon
+        run: |
+          for i in 1 2 3; do
+            gradle assembleDebug --no-daemon && exit 0
+            echo "تلاش $i ناموفق بود، ۶۰ ثانیه صبر..."
+            sleep 60
+          done
+          exit 1
 
       - uses: actions/upload-artifact@v4
         with:
